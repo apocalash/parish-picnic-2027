@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Parish Picnic 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       LOGIN OVERLAY
+  ════════════════════════════════════════════ -->
+  <div id="loginOverlay" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-box">
+      <span class="login-emblem" aria-hidden="true">🔐</span>
+      <h1 id="loginTitle">Admin Dashboard</h1>
+      <p class="login-sub">Parish Picnic 2027 — Convenors Only</p>
+
+      <form id="loginForm" novalidate>
+        <div class="login-field">
+          <label for="loginUser" class="login-label">Username</label>
+          <input type="text" id="loginUser" class="login-input"
+                 placeholder="Enter username" required autocomplete="username">
+        </div>
+        <div class="login-field">
+          <label for="loginPass" class="login-label">Password</label>
+          <input type="password" id="loginPass" class="login-input"
+                 placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        <span class="login-err" id="loginErr" role="alert" aria-live="polite"></span>
+        <button type="submit" class="login-btn" id="loginBtn">
+          <span id="loginLabel">🔓 Login</span>
+          <span id="loginSpinner" class="spinner" style="display:none;" aria-hidden="true"></span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       DASHBOARD
+  ════════════════════════════════════════════ -->
+  <div id="dashboard">
+
+    <!-- Top bar -->
+    <header class="admin-topbar" role="banner">
+      <div class="topbar-inner">
+        <div class="tb-brand">
+          <span class="tb-cross" aria-hidden="true">✝</span>
+          <span>Parish Picnic 2027 — Admin</span>
+        </div>
+        <div class="tb-actions">
+          <span class="last-updated" id="lastUpdated" aria-live="polite"></span>
+          <button class="tb-btn tb-btn-refresh" id="refreshBtn" aria-label="Refresh data">
+            🔄 Refresh
+          </button>
+          <button class="tb-btn tb-btn-logout" id="logoutBtn" aria-label="Logout">
+            🚪 Logout
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="admin-main" id="adminMain" aria-label="Dashboard content">
+
+      <!-- Loading indicator -->
+      <div class="dash-loader" id="dashLoader" aria-live="polite" aria-label="Loading data">
+        <div class="big-spinner" aria-hidden="true"></div>
+        <span>Loading registration data…</span>
+      </div>
+
+      <!-- Error banner -->
+      <div class="dash-error" id="dashError" style="display:none;" role="alert" aria-live="assertive">
+        <span aria-hidden="true">❌</span>
+        <p id="dashErrText">Failed to load data.</p>
+      </div>
+
+      <!-- Content (hidden until loaded) -->
+      <div id="dashContent" style="display:none;">
+
+        <!-- ── Summary cards ── -->
+        <div class="stat-grid" role="list" aria-label="Summary statistics">
+          <div class="stat-card sc-blue" role="listitem">
+            <div class="sc-label">🗂️ Total Registrations</div>
+            <div class="sc-value" id="statRegs">—</div>
+          </div>
+          <div class="stat-card sc-green" role="listitem">
+            <div class="sc-label">👨‍👩‍👧 Total Adults</div>
+            <div class="sc-value" id="statAdults">—</div>
+          </div>
+          <div class="stat-card sc-yellow" role="listitem">
+            <div class="sc-label">👦 Total Children</div>
+            <div class="sc-value" id="statChildren">—</div>
+          </div>
+          <div class="stat-card sc-teal" role="listitem">
+            <div class="sc-label">👥 Total Participants</div>
+            <div class="sc-value" id="statPax">—</div>
+          </div>
+          <div class="stat-card sc-purple" role="listitem">
+            <div class="sc-label">💰 Est. Collection</div>
+            <div class="sc-value" id="statAmount">—</div>
+          </div>
+        </div>
+
+        <!-- ── Registration list ── -->
+        <div class="panel" aria-labelledby="regListTitle">
+          <div class="panel-header">
+            <span class="panel-title" id="regListTitle">📋 Registrations</span>
+            <div class="filter-bar">
+              <input type="search" class="filter-input" id="searchInput"
+                     placeholder="Search name or contact…" aria-label="Search registrations">
+              <select class="filter-select" id="groupFilter" aria-label="Filter by prayer group">
+                <option value="">All Prayer Groups</option>
+              </select>
+              <button class="export-btn" id="exportBtn" aria-label="Export to CSV">
+                📥 Export CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table id="regTable" aria-label="Registration list">
+              <thead>
+                <tr>
+                  <th data-col="registrationId">ID <span class="sort-arrow"></span></th>
+                  <th data-col="fullName" class="td-name">Name <span class="sort-arrow"></span></th>
+                  <th data-col="prayerGroup">Prayer Group <span class="sort-arrow"></span></th>
+                  <th data-col="adults">Adults <span class="sort-arrow"></span></th>
+                  <th data-col="children">Children <span class="sort-arrow"></span></th>
+                  <th data-col="totalParticipants">Total <span class="sort-arrow"></span></th>
+                  <th data-col="totalAmount">Amount <span class="sort-arrow"></span></th>
+                  <th data-col="contactNumber">Contact <span class="sort-arrow"></span></th>
+                  <th data-col="dateTime">Registered <span class="sort-arrow"></span></th>
+                </tr>
+              </thead>
+              <tbody id="regBody"></tbody>
+            </table>
+          </div>
+
+          <div class="pagination" id="pagination" aria-label="Table pagination">
+            <span class="pg-info" id="pgInfo"></span>
+            <div class="pg-btns" id="pgBtns" role="navigation" aria-label="Page navigation"></div>
+          </div>
+        </div>
+
+        <!-- ── Group summary ── -->
+        <div class="panel" aria-labelledby="groupSumTitle">
+          <div class="panel-header">
+            <span class="panel-title" id="groupSumTitle">📊 Prayer Group Summary</span>
+          </div>
+          <div class="table-wrap">
+            <table class="group-table" id="groupTable" aria-label="Prayer group summary">
+              <thead>
+                <tr>
+                  <th>Prayer Group</th>
+                  <th>Registrations</th>
+                  <th>Adults</th>
+                  <th>Children</th>
+                  <th>Total Participants</th>
+                  <th>Est. Amount</th>
+                </tr>
+              </thead>
+              <tbody id="groupBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div><!-- /dashContent -->
+    </main>
+  </div>
+
+  <!-- ── Detail modal ── -->
+  <div id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span class="modal-title" id="modalTitle">Registration Details</span>
+        <button class="modal-close" id="modalClose" aria-label="Close details">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
